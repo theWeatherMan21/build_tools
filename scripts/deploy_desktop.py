@@ -237,6 +237,28 @@ def make():
     if not isWindowsXP:
       base.copy_marketplace_plugin(root_dir + "/editors/sdkjs-plugins", True, True, True)
     base.copy_sdkjs_plugins(root_dir + "/editors/sdkjs-plugins", True, True, isWindowsXP)
+
+    extra_plugins_dirs = base.get_env("DOC_CENTER_EXTRA_PLUGINS_DIRS")
+    if extra_plugins_dirs:
+      import json
+      for plugin_dir in extra_plugins_dirs.split(os.pathsep):
+        plugin_dir = plugin_dir.strip()
+        cfg_path = os.path.join(plugin_dir, "config.json")
+        if plugin_dir and base.is_file(cfg_path):
+          try:
+            with open(cfg_path, "r", encoding="utf-8") as cf:
+              meta = json.load(cf)
+            guid = str(meta.get("guid", "")).strip()
+            if guid.startswith("asc."):
+              guid = guid[4:]
+            if guid:
+              dst_plugin = root_dir + "/editors/sdkjs-plugins/" + guid
+              print("copy extra plugin: " + plugin_dir + " -> " + dst_plugin)
+              if base.is_dir(dst_plugin):
+                base.delete_dir(dst_plugin)
+              base.copy_dir(plugin_dir, dst_plugin)
+          except Exception as e:
+            print("warning: failed to copy extra plugin " + plugin_dir + ": " + str(e))
     # remove some default plugins
     if base.is_dir(root_dir + "/editors/sdkjs-plugins/speech"):
       base.delete_dir(root_dir + "/editors/sdkjs-plugins/speech")
