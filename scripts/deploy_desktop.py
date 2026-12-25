@@ -104,8 +104,18 @@ def make():
     base.copy_dir(git_dir  + "/core-fonts/asana",      root_dir + "/fonts/asana")
     base.copy_dir(git_dir  + "/core-fonts/caladea",    root_dir + "/fonts/caladea")
     base.copy_dir(git_dir  + "/core-fonts/crosextra",  root_dir + "/fonts/crosextra")
+    base.copy_dir(git_dir  + "/core-fonts/liberation", root_dir + "/fonts/liberation")
     base.copy_dir(git_dir  + "/core-fonts/openoffice", root_dir + "/fonts/openoffice")
     base.copy_file(git_dir + "/core-fonts/ASC.ttf",    root_dir + "/fonts/ASC.ttf")
+
+    extra_fonts_dirs = base.get_env("DOC_CENTER_EXTRA_FONTS_DIRS")
+    if extra_fonts_dirs:
+      for extra_dir in extra_fonts_dirs.split(os.pathsep):
+        extra_dir = extra_dir.strip()
+        if extra_dir and base.is_dir(extra_dir):
+          base_name = os.path.basename(os.path.normpath(extra_dir))
+          print("copy extra fonts dir: " + extra_dir + " -> " + root_dir + "/fonts/" + base_name)
+          base.copy_dir(extra_dir, root_dir + "/fonts/" + base_name)
 
     # cef
     build_dir_name = "build"
